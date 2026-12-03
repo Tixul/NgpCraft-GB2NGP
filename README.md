@@ -7,16 +7,20 @@ It is not an emulator. There is no Game Boy CPU being interpreted at run time: e
 program is translated ahead of time into native TLCS-900/H instructions, and a hardware abstraction layer (HAL) running
 on the NGPC stands in for the Game Boy hardware the program talks to.
 
-> **Status: alpha (0.0.x).** Many programs already run well, some at full Game Boy speed; others are slow or
-> glitchy. Read *About the alpha* and *Limitations* to know what to expect.
+> **Status: alpha (0.0.x).** Many programs already run well, some at full Game Boy speed; others are slow, very
+> slow, show glitches or crash. Read *About the alpha* and *Limitations* to know what to expect.
 
 ## What already works
 
 - A test set of about 90 existing Game Boy programs, from 32 KB to 1 MB, with or without memory bank controllers
-  (MBC1/2/3/5), goes through the same tool **with no per-program code**, starts, and runs: menus, scrolling,
-  sprites, input, music and sound effects.
-- A good number of them run at **full Game Boy speed**. Large programs (1 MB, MBC5) run correctly, with slower
-  parts.
+  (MBC1/2/3/5), goes through the same tool **with no per-program code** and starts.
+- Results across that set are uneven:
+  - a good number run well, at or close to **full Game Boy speed**;
+  - others run, but **slowly**: some only in certain scenes, some all the time;
+  - some run **very slowly**, to the point of not being usable yet;
+  - some still **crash** or freeze at some point, or show display errors.
+
+  Large programs (1 MB, MBC5) can work, with slower parts.
 - Translated programs run on a **real Neo Geo Pocket Color**, at the same speed as in an emulator.
 - Raster effects (status bars, split scrolling, window tricks), Super Game Boy colour palettes and save RAM are
   handled.
