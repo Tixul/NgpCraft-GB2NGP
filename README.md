@@ -14,7 +14,10 @@ on the NGPC stands in for the Game Boy hardware the program talks to.
 
 - A test set of about 90 existing Game Boy programs, from 32 KB to 1 MB, with or without memory bank controllers
   (MBC1/2/3/5), goes through the same tool **with no per-program code** and starts.
-- Results across that set are uneven:
+- Speed across that set (91 programs, automated random play, measured in the emulator from about 7 to 45 seconds after
+  start-up): the average is about **93 % of Game Boy speed**; 72 programs reach 90 % or more, 47 of them 97 % or more.
+  19 stay below 90 %, the slowest at about 57 %.
+- Results are uneven:
   - a good number run well, at or close to **full Game Boy speed**;
   - others run, but **slowly**: some only in certain scenes, some all the time;
   - some run **very slowly**, to the point of not being usable yet;
@@ -24,6 +27,20 @@ on the NGPC stands in for the Game Boy hardware the program talks to.
 - Translated programs run on a **real Neo Geo Pocket Color**, at the same speed as in an emulator.
 - Raster effects (status bars, split scrolling, window tricks), Super Game Boy colour palettes and save RAM are
   handled.
+
+## New in the current version (24 December 2026)
+
+- **Faster in play.** The converter now runs each translated program for a while, finds the routines that cost the most
+  time, and places them in the console's internal RAM, which is much quicker to run code from than the cartridge. This is
+  done during the conversion, from your own file, so programs the tool has never seen benefit too. Halts, delay loops,
+  memory copies and memory fills are also cheaper.
+- **How much faster.** Compared with a development build from a few days earlier, the average over the test set goes from
+  92 to 93 % of Game Boy speed. The gain is uneven: the best cases go from 71 to 91 % and from 84 to 98 %, many programs
+  do not change, and three measured 3 to 6 points lower.
+- **Programs repaired.** Several programs that froze, crashed or showed a blank or damaged screen now run: preemptive
+  multitasking, calls that cross a bank boundary, status bars that start in the middle of a tile row, and others.
+- **Conversion takes longer**: usually between 40 seconds and 4 minutes, because the program is played during the
+  conversion. Large programs and unknown programs are the slowest to convert.
 
 ## About the alpha
 
@@ -41,9 +58,9 @@ Every release so far, including the current one, is an **alpha**. In practice th
 - **Real hardware.** Most testing happens in the emulator. Translated programs have run on a real Neo Geo Pocket
   Color, but not every release is checked on the console.
 - **Known gaps in the current release.** It has not yet been checked on the monochrome Neo Geo Pocket, nor with RAM
-  that starts with random contents (a real console does not clear its RAM at power-on; emulators usually do). Some
-  speed improvements in this release are still being measured. Programs nobody has tried yet may crash or show
-  glitches.
+  that starts with random contents (a real console does not clear its RAM at power-on; emulators usually do). Programs
+  nobody has tried yet may crash or show glitches. In one platform game of the test set, a line of the status bar is
+  garbled while the game is paused.
 - **No compatibility promise.** Command-line options, palette names and output names may change before a 1.0.
 - **Sources** are not published in this repository at this stage; it only hosts the executable releases.
 
@@ -70,10 +87,12 @@ Starting from a Game Boy program image (`.gb`), the tool:
 4. **Assembles and links** the result with the NgpCraft TLCS-900/H assembler and linker (bundled; no Toshiba software
    is used or required), and writes a `.ngc` program image. The original Game Boy image is kept in it, read-only,
    for data the program reads at addresses known only at run time.
+5. **Plays the result** in a built-in NGPC emulator core, without display, to find its most expensive routines, then builds
+   it again with those routines placed in internal RAM.
 
 Colour: the output uses a 4-shade palette of your choice. For programs whose header matches an entry of the Game Boy
-Color compatibility table, the palette the Game Boy Color boot ROM would pick can be applied automatically. Super Game
-Boy palette packets sent by the program are decoded and used.
+Color compatibility table, the palette the Game Boy Color boot ROM would pick can be applied automatically. With the
+Super Game Boy option on, the palette packets sent by the program are decoded and used.
 
 ## Who it is for
 
@@ -93,7 +112,8 @@ This tool translates code. It does not include, download or unlock any program.
   allows it, public-domain or open-source software.
 - A translated program still contains the original program's code, graphics and music, and remains covered by the
   same copyright. **Do not distribute translated programs you do not hold the rights to.**
-- The executable contains **no code, graphics or sound from any commercial program**.
+- The executable contains **no code, graphics or sound from any commercial program**, and no console BIOS from Nintendo
+  or SNK.
 - NgpCraft GB2NGP is an independent project. It is not affiliated with, endorsed by, or connected to Nintendo or SNK.
   Game Boy, Game Boy Color and Super Game Boy are trademarks of Nintendo. Neo Geo Pocket Color is a trademark of SNK.
 
@@ -107,10 +127,15 @@ and no Python needed.
 **Command line**:
 
 ```text
-gb2ngp.exe --convertir program.gb output_folder [--palette "Vert Game Boy"] [--langue en]
+gb2ngp.exe --convertir program.gb output_folder [--palette AUTO] [--sgb] [--langue en]
 ```
 
-The output is `output_folder/<name>.ngc`. Run it in an NGPC emulator, or on the console.
+- `--palette AUTO` picks the colours a Game Boy Color would give the program; without it the output is grey. The other
+  palette names are the French ones, for example `"Vert Game Boy"`.
+- `--sgb` turns on the program's Super Game Boy colours. It is off by default because it can slow the program down.
+
+The output is `output_folder/<name>.ngc` (with a suffix when a colour palette is used). Run it in an NGPC
+emulator, or on the console.
 
 The interface is available in English, French, Japanese, Spanish, German, Portuguese and Simplified Chinese.
 
@@ -149,5 +174,6 @@ Bundled inside the executable, with their licence texts:
 |---|---|---|
 | [mgbdis](https://github.com/mattcurrie/mgbdis) (Matt Currie) | Game Boy disassembly | MIT |
 | [SameBoy](https://sameboy.github.io/) (Lior Halphon), `sameboy.dll` | reading Super Game Boy palette tables at translation time; Game Boy Color compatibility palette table | Expat (MIT) |
+| NgpCraft NGPC emulator core `ngpc_core.dll`, with a BIOS replacement written from scratch | playing the translated program during the conversion; contains no SNK code | MIT |
 | mingw-w64 `libwinpthread-1.dll` | dependency of `sameboy.dll` | MIT and BSD-3-Clause |
 | Python, Tk (via PyInstaller) | runtime of the executable | PSF, Tcl/Tk licences |
