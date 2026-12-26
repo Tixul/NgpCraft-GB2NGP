@@ -15,8 +15,8 @@ on the NGPC stands in for the Game Boy hardware the program talks to.
 - A test set of about 90 existing Game Boy programs, from 32 KB to 1 MB, with or without memory bank controllers
   (MBC1/2/3/5), goes through the same tool **with no per-program code** and starts.
 - Speed across that set (91 programs, automated random play, measured in the emulator from about 7 to 45 seconds after
-  start-up): the average is about **94 % of Game Boy speed**; 73 programs reach 90 % or more, 47 of them 97 % or more.
-  18 stay below 90 %, the slowest at about 57 %.
+  start-up): the average is about **95 % of Game Boy speed**; 77 programs reach 90 % or more, 54 of them 97 % or more.
+  14 stay below 90 %, the slowest at about 56 %.
 - Results are uneven:
   - a good number run well, at or close to **full Game Boy speed**;
   - others run, but **slowly**: some only in certain scenes, some all the time;
@@ -28,25 +28,23 @@ on the NGPC stands in for the Game Boy hardware the program talks to.
 - Raster effects (status bars, split scrolling, window tricks), Super Game Boy colour palettes and save RAM are
   handled.
 
-## New in the current version (25 December 2026)
+## New in the current version (26 December 2026)
 
-- **Faster in play.** The converter now runs each translated program for a while, finds the routines that cost the most
-  time, and places them in the console's internal RAM, which is much quicker to run code from than the cartridge. This is
-  done during the conversion, from your own file, so programs the tool has never seen benefit too. Halts, delay loops,
-  memory copies and memory fills are also cheaper.
-- **How much faster.** Compared with an earlier development build, the average over the test set goes from
-  92 to 94 % of Game Boy speed. The gain is uneven: the best cases go from 71 to 91 % and from 84 to 98 %, many programs
-  do not change, and two measured 5 to 6 points lower.
-- **Status bars at the top and bottom.** Programs that draw a status bar above and below the playfield from a second
-  background map now show both bars. One program in the test set had blank levels until this version.
-- **Counting delays.** Delay loops that count upwards are now recognised; the program in the test set that uses one in
-  play goes from about half speed to full speed.
-- **Programs repaired.** Several programs that froze, crashed or showed a blank or damaged screen now run: preemptive
-  multitasking, calls that cross a bank boundary, status bars that start in the middle of a tile row, and others.
-- **Cleaner split screens.** Mid-frame scroll and palette changes (status bars, fixed borders) used to start one or two
-  lines too early in every program that uses them. They now start on the right line, checked against a Game Boy emulator.
-- **Conversion takes longer**: usually between 40 seconds and 5 minutes, because the program is played during the
-  conversion. Large programs and unknown programs are the slowest to convert.
+- **Many more programs run correctly.** This release fixes about twenty separate faults found by converting programs
+  outside the test set and comparing them with a Game Boy emulator, screen by screen. All fixes are general rules of the
+  translator or of the hardware layer; there is no per-program code. Typical symptoms that are gone:
+  - freezes or a blank screen just after start-up, or when the screen is switched off and on again;
+  - wrong letters, tiles or scenery caused by code that jumps into the middle of an instruction;
+  - playfields drawn by pushing data straight to video memory that never appeared;
+  - a title or scenery that stayed white because its palette is written only once;
+  - status bars taken from a second background map that alternated with the playfield;
+  - palettes inverted, or a crash, in some cartridges with memory banks.
+- **Faster.** Over the test set the average goes from 94 to 95 % of Game Boy speed. The gain is uneven: a few programs
+  gain a lot (68 to 81 %, 71 to 82 %, 80 to 90 %), many do not change.
+- **Music keeps time better.** When a program is too slow for the console, its music driver now catches up instead of
+  slowing down with the picture. This is left out for programs whose main loop splits the screen itself.
+- **Closer to the original.** With the same button presses, more programs now stay on the same screens as a Game Boy
+  emulator for longer.
 
 ## About the alpha
 
@@ -65,8 +63,9 @@ Every release so far, including the current one, is an **alpha**. In practice th
   Color, but not every release is checked on the console.
 - **Known gaps in the current release.** It has not yet been checked on the monochrome Neo Geo Pocket, nor with RAM
   that starts with random contents (a real console does not clear its RAM at power-on; emulators usually do). Programs
-  nobody has tried yet may crash or show glitches. In one racing game of the test set, the
-  road and the status bar still flicker.
+  nobody has tried yet may crash or show glitches. Known display
+  faults that remain in some programs: a side panel that is never drawn, a status bar text damaged for a single frame while
+  scrolling, a logo repeated at the bottom of the screen during an entrance effect that stretches one line.
 - **No compatibility promise.** Command-line options, palette names and output names may change before a 1.0.
 - **Sources** are not published in this repository at this stage; it only hosts the executable releases.
 
